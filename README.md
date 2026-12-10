@@ -84,15 +84,15 @@ Top results (k = 3 here; the agent's tool uses k = 4). The full text of every ch
 | Distance | Source > Section |
 |---|---|
 | 0.283 | `activities/development-guides/networking.mdx > Security Considerations` |
-| 0.295 | `activities/building-an-activity.mdx > Step 5: Authorizing & authenticating users` |
+| 0.294 | `activities/building-an-activity.mdx > Step 5: Authorizing & authenticating users` |
 | 0.296 | `activities/development-guides/user-actions.mdx > Open External Link` |
 
 **"What is the Gateway Close Event code for Invalid Shard, and can you reconnect?"**
 | Distance | Source > Section |
 |---|---|
-| 0.396 | `activities/development-guides/multiplayer-experience.mdx > Preventing unwanted activity sessions` |
+| 0.397 | `activities/development-guides/multiplayer-experience.mdx > Preventing unwanted activity sessions` |
 | 0.410 | `tutorials/hosting-on-cloudflare-workers.mdx > Code deep dive` |
-| 0.422 | `activities/development-guides/networking.mdx > Security Considerations` |
+| 0.423 | `activities/development-guides/networking.mdx > Security Considerations` |
 
 All three are unrelated and have high distances. Gateway close codes are documented in the Gateway **topics** pages, which are **not** part of the Activities/Tutorials corpus (a text search of the 18 files finds neither "Invalid Shard" nor "4010"). The correct behaviour is to say the docs don't cover it, not to invent a code.
 
@@ -134,11 +134,12 @@ Each conversation uses its own `thread_id`. The two Linked Roles turns share one
 | Needs | Question | Tools called (arguments) | Final answer (summary) |
 |---|---|---|---|
 | Docs only | CSP blocks my embedded app's requests to my backend | `search_discord_docs(query="Embedded App SDK Content Security Policy external API fetches")` | Activities are sandboxed behind the Discord proxy, so direct requests to external domains fail with `blocked:csp`. Fix: add a **URL Mapping** in the Developer Portal and use the Embedded App SDK's **`patchUrlMappings`** (example code). Source: `networking.mdx > Using External Resources` |
-| Docs only | Gateway Close Event code for Invalid Shard | `search_discord_docs(query="Gateway Close Event code Invalid Shard and reconnection")` | "This is not covered in the Activities/Tutorials docs I can search." (correct: no code is invented) |
+| Docs only | Gateway Close Event code for Invalid Shard | `search_discord_docs(query="Gateway Close Event code Invalid Shard reconnection")` | "This is not covered in the Activities/Tutorials docs I can search." (correct: no code is invented) |
 | Time only | What's today's date? | `get_time(timezone="UTC")` | Today's date is Thursday, 10 December 2026. |
-| Both tools, Turn 1 | What are Linked Roles in Discord? | `search_discord_docs(...)` (see `agent_traces.md`) | Roles that require users to connect a 3rd-party service and meet criteria; apps define role connection metadata and an OAuth2 flow with the `role_connections.write` scope. |
-| Both tools, Turn 2 | `.env` variables for that tutorial, with a date header | `get_time(timezone="UTC")` (the tutorial's `.env` block was already in the conversation from Turn 1's search) | `# Date: Thursday, 10 December 2026` + `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_TOKEN`, `DISCORD_REDIRECT_URI`, `COOKIE_SECRET` |
-| No tool | Hi, what can you help me with? | none | Describes what it can help with (Activities, Embedded App SDK, tutorials, Linked Roles, ...). |
+| Both tools, Turn 1 | What are Linked Roles in Discord? | `search_discord_docs(query="Linked Roles in Discord")` | Roles that require users to connect a 3rd-party service and meet criteria; apps define role connection metadata and an OAuth2 flow with the `role_connections.write` scope. |
+| Both tools, Turn 2 | `.env` variables for that tutorial, with a date header | `search_discord_docs(query=".env variables for linked roles tutorial")` and `get_time(timezone="UTC")`. "That tutorial" was resolved from Turn 1 through the thread's memory | `# Date: Thursday, 10 December 2026` + `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_TOKEN`, `DISCORD_REDIRECT_URI`, `COOKIE_SECRET` |
+| No tool | Hi, what can you help me with? | none | Describes what it can help with (Discord apps, Activities, the Embedded App SDK, tutorials like Linked Roles, Discord's status, today's date). |
+| Bonus 3 | Is Discord down right now? Are there any ongoing incidents? | `check_discord_status()` | Discord is up, all major services operational, no ongoing incidents. |
 
 **Observations**
 - Before the system-prompt rules and the safety check, the 4B model answered 3 of 6 questions from memory, without tools, and got them wrong. That matches the lab's warning that small models are fragile at choosing tools.
